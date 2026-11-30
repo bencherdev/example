@@ -31,4 +31,4 @@ jobs:
           --error-on-alert \
           --adapter json \
           --github-actions '${{ secrets.GITHUB_TOKEN }}' \
-          bencher mock
+          bencher mock --bmf-version 0
