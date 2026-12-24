@@ -10,7 +10,7 @@ The `.github` directory contains example workflows from [how to use Bencher in G
 - Benchmark pull requests from forks
   - [Run benchmarks](.github/workflows/fork_pr_benchmarks_run.yml)
   - [Track benchmarks](.github/workflows/fork_pr_benchmarks_track.yml)
-  - [Archive branches for closed pull requests from forks](.github/workflows/fork_pr_benchmarks_closed.yml)
+  - [Archive branches for closed pull requests from forks, once a day](.github/workflows/fork_pr_benchmarks_archive.yml)
 - Benchmark on Bare Metal
   - [Benchmark pushes to `main` branch](.github/workflows/base_bare_metal_benchmarks.yml)
   - [Benchmark pull requests](.github/workflows/pr_bare_metal_benchmarks.yml)
