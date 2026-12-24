@@ -1,0 +1,45 @@
+name: Bare Metal Base Branch Benchmarks with Bencher
+
+on:
+  push:
+    branches: main
+
+jobs:
+  submit_base_benchmarks:
+    name: Submit Base Branch Benchmarks to Bencher Bare Metal
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: bencherdev/bencher@main
+      - name: Build and push the benchmark Image
+        env:
+          IMAGE: registry.bencher.dev/example:${{ github.sha }}
+        run: |
+          echo '${{ secrets.BENCHER_API_KEY }}' | docker login registry.bencher.dev \
+          --username example \
+          --password-stdin
+          docker build --tag "$IMAGE" .
+          docker push "$IMAGE"
+      # A detached run still needs `--github-actions`: without it, Bencher posts
+      # no GitHub Check.
+      - name: Submit base branch benchmarks with Bencher
+        run: |
+          bencher run \
+          --project example \
+          --key '${{ secrets.BENCHER_API_KEY }}' \
+          --branch main \
+          --hash '${{ github.sha }}' \
+          --threshold-measure latency \
+          --threshold-metric value \
+          --threshold-test changepoint \
+          --threshold-max-sample-size 64 \
+          --threshold-upper-boundary 0.05 \
+          --threshold-significance 0.001 \
+          --adapter json \
+          --image 'example:${{ github.sha }}' \
+          --detach \
+          --github-actions '${{ secrets.GITHUB_TOKEN }}' \
+          --exec \
+          mock

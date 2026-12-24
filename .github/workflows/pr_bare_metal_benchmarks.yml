@@ -10,11 +10,22 @@ jobs:
     # DO NOT REMOVE: For handling Fork PRs see Pull Requests from Forks
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     permissions:
-      checks: write
+      contents: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - uses: bencherdev/bencher@main
+      - name: Build and push the benchmark Image
+        env:
+          IMAGE: registry.bencher.dev/example:${{ github.event.pull_request.head.sha }}
+        run: |
+          echo '${{ secrets.BENCHER_API_KEY }}' | docker login registry.bencher.dev \
+          --username example \
+          --password-stdin
+          docker build --tag "$IMAGE" .
+          docker push "$IMAGE"
+      # A detached run still needs `--github-actions`: without it, Bencher posts
+      # no GitHub Check and no comment.
       - name: Submit PR Benchmarks with Bencher
         run: |
           bencher run \
@@ -24,10 +35,14 @@ jobs:
           --hash '${{ github.event.pull_request.head.sha }}' \
           --start-point "$GITHUB_BASE_REF" \
           --start-point-hash '${{ github.event.pull_request.base.sha }}' \
-          --start-point-clone-thresholds \
           --start-point-reset \
+          --threshold-measure latency \
+          --threshold-metric value \
+          --threshold-test percentage \
+          --threshold-max-sample-size 30 \
+          --threshold-upper-boundary 0.05 \
           --adapter json \
-          --image example:latest \
+          --image 'example:${{ github.event.pull_request.head.sha }}' \
           --detach \
           --github-actions '${{ secrets.GITHUB_TOKEN }}' \
           --exec \

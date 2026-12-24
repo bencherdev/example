@@ -7,6 +7,8 @@ on:
 jobs:
   archive_fork_pr_branch:
     name: Archive closed fork PR branch with Bencher
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
