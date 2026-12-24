@@ -24,6 +24,7 @@ jobs:
           set -euo pipefail
           # List the branches before the pull requests, so that the branch of
           # a pull request that opens in between is never archived.
+          # One run looks at the first 255 branches, and the next runs take the rest.
           branches=$(bencher branch list example --search fork/ --per-page 255 |
             jq -r '.[].name | select(startswith("fork/"))')
           # Not only from forks: this repository's own pull requests get a
