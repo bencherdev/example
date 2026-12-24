@@ -19,4 +19,4 @@ The runs on `main` set a [changepoint model](https://bencher.dev/docs/guides/det
 Each pull request run sets its own [percentage Threshold](https://bencher.dev/docs/concepts/thresholds/), which compares it with the results of `main`.
 
 These examples use the [Bencher CLI GitHub Action](https://github.com/marketplace/actions/bencher-cli).
-The Bare Metal examples' benchmark Image is the [Bencher CLI image](https://github.com/bencherdev/bencher/pkgs/container/bencher), whose entrypoint is `bencher` and which has no shell, so its benchmark command is `mock` with `--exec`.
+The Bare Metal examples build their benchmark Image from the [Dockerfile](Dockerfile), which is the [Bencher CLI image](https://github.com/bencherdev/bencher/pkgs/container/bencher), whose entrypoint is `bencher` and which has no shell, so its benchmark command is `mock` with `--exec`.

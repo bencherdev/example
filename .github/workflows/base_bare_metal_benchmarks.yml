@@ -13,6 +13,15 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: bencherdev/bencher@main
+      - name: Build and push the benchmark Image
+        env:
+          IMAGE: registry.bencher.dev/example:${{ github.sha }}
+        run: |
+          echo '${{ secrets.BENCHER_API_KEY }}' | docker login registry.bencher.dev \
+          --username example \
+          --password-stdin
+          docker build --tag "$IMAGE" .
+          docker push "$IMAGE"
       # A detached run still needs `--github-actions`: without it, Bencher posts
       # no GitHub Check.
       - name: Submit base branch benchmarks with Bencher
@@ -29,7 +38,7 @@ jobs:
           --threshold-upper-boundary 0.05 \
           --threshold-significance 0.001 \
           --adapter json \
-          --image example:latest \
+          --image 'example:${{ github.sha }}' \
           --detach \
           --github-actions '${{ secrets.GITHUB_TOKEN }}' \
           --exec \
