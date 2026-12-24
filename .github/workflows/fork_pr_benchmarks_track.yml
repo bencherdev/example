@@ -53,9 +53,13 @@ jobs:
           --hash '${{ github.event.workflow_run.head_sha }}' \
           --start-point "$PR_BASE" \
           --start-point-hash "$PR_BASE_SHA" \
-          --start-point-clone-thresholds \
           --start-point-reset \
           --testbed ubuntu-latest \
+          --threshold-measure latency \
+          --threshold-metric value \
+          --threshold-test percentage \
+          --threshold-max-sample-size 30 \
+          --threshold-upper-boundary 0.20 \
           --error-on-alert \
           --adapter json \
           --github-actions '${{ secrets.GITHUB_TOKEN }}' \

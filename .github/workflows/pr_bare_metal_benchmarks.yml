@@ -15,6 +15,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: bencherdev/bencher@main
+      # A detached run still needs `--github-actions`: without it, Bencher posts
+      # no GitHub Check and no comment.
       - name: Submit PR Benchmarks with Bencher
         run: |
           bencher run \
@@ -24,8 +26,12 @@ jobs:
           --hash '${{ github.event.pull_request.head.sha }}' \
           --start-point "$GITHUB_BASE_REF" \
           --start-point-hash '${{ github.event.pull_request.base.sha }}' \
-          --start-point-clone-thresholds \
           --start-point-reset \
+          --threshold-measure latency \
+          --threshold-metric value \
+          --threshold-test percentage \
+          --threshold-max-sample-size 30 \
+          --threshold-upper-boundary 0.05 \
           --adapter json \
           --image example:latest \
           --detach \
