@@ -39,7 +39,7 @@ jobs:
           --threshold-measure latency \
           --threshold-metric value \
           --threshold-test percentage \
-          --threshold-max-sample-size 30 \
+          --threshold-max-sample-size 1 \
           --threshold-upper-boundary 0.05 \
           --adapter json \
           --image 'example:${{ github.event.pull_request.head.sha }}' \
